@@ -1,0 +1,39 @@
+{
+  "name": "@obrio-test-task/db",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src",
+    "db:generate": "dotenv -e ../../.env -- prisma generate",
+    "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
+    "db:migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
+    "db:studio": "dotenv -e ../../.env -- prisma studio"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "dotenv": "^17.4.2",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.40",
+    "@types/pg": "^8.11.11",
+    "dotenv-cli": "^8.0.0",
+    "prisma": "^7.8.0",
+    "typescript": "^5.5.0"
+  },
+  "prisma": {
+    "schema": "./prisma"
+  },
+  "license": "ISC"
+}

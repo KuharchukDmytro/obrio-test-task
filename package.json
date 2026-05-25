@@ -1,0 +1,21 @@
+{
+  "name": "obrio-test-task",
+  "private": true,
+  "license": "ISC",
+  "packageManager": "pnpm@10.26.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run start:dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "type-check": "turbo run type-check",
+    "db:build": "pnpm --filter @obrio-test-task/db build",
+    "db:generate": "pnpm --filter @obrio-test-task/db db:generate",
+    "db:migrate": "pnpm --filter @obrio-test-task/db db:migrate",
+    "db:migrate:deploy": "pnpm --filter @obrio-test-task/db db:migrate:deploy",
+    "db:studio": "pnpm --filter @obrio-test-task/db db:studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4"
+  }
+}
