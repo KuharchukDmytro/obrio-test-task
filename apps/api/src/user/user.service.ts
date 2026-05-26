@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import {
+  isUniqueConstraintError,
   USER_CREATION_REPOSITORY,
   UserEntity,
   UserCreationRepository,
@@ -13,8 +14,19 @@ export class UserService {
   ) {}
 
   async create(username: string): Promise<UserEntity> {
-    return this.userCreationRepository.createWithUserCreatedOutbox({
-      username,
-    });
+    try {
+      const user =
+        await this.userCreationRepository.createWithUserCreatedOutbox({
+          username,
+        });
+
+      return user;
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException('User with this username already exists');
+      }
+
+      throw error;
+    }
   }
 }

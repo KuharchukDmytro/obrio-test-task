@@ -4,7 +4,7 @@ import { PushChannelModule } from '../push-channel/push-channel.module';
 import {
   NOTIFICATION_CHANNELS,
   NotificationChannels,
-} from 'types/notification-cannel';
+} from 'types/notification-channel';
 import { NotificationDueProcessor } from './notification-due.processor';
 import { UserRepositoryModule } from '@obrio-test-task/repositories';
 

@@ -8,7 +8,7 @@ import {
 import {
   NOTIFICATION_CHANNELS,
   NotificationChannels,
-} from 'types/notification-cannel';
+} from 'types/notification-channel';
 import { USER_REPOSITORY, UserRepository } from '@obrio-test-task/repositories';
 
 @Processor(NOTIFICATION_DUE_QUEUE)
