@@ -1,2 +1,1 @@
-export const NOTIFICATION_DUE_DELAY_MS = 3000;
-// export const NOTIFICATION_DUE_DELAY_MS = 24 * 60 * 60 * 1_000;
+export const NOTIFICATION_DUE_DELAY_MS = 24 * 60 * 60 * 1_000;

@@ -24,11 +24,17 @@ export class NotificationService {
   ) {}
 
   async scheduleNotificationDue(payload: UserCreatedPayload): Promise<void> {
+    const createdAt = new Date(payload.createdAt);
+    const notificationDueAt = new Date(createdAt.getTime() + this.delay);
+    const delayMs = Math.max(0, notificationDueAt.getTime() - Date.now());
+
     await this.queue.add(
       this.jobName,
-      { userId: payload.userId },
       {
-        delay: this.delay,
+        userId: payload.userId,
+      },
+      {
+        delay: delayMs,
         jobId: getNotificationDueJobId(payload.userId),
         attempts: 3,
         backoff: { type: 'fixed', delay: 1_000 },
@@ -36,7 +42,7 @@ export class NotificationService {
     );
 
     this.logger.log(
-      `Scheduled user creation dispatch for user ${payload.userId} (delay: 24h)`,
+      `Scheduled user creation dispatch for user ${payload.userId} at ${notificationDueAt.toISOString()}`,
     );
   }
 }

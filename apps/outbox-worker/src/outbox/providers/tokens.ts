@@ -1,0 +1,3 @@
+export const OUTBOX_WORKER_CONFIG_TOKEN = Symbol(
+  'OUTBOX_WORKER_CONFIG_TOKEN',
+);

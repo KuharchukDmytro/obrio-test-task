@@ -1,1 +1,0 @@
-export const USER_EVENTS_CLIENT = Symbol('USER_EVENTS_CLIENT');

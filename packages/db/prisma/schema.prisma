@@ -20,3 +20,29 @@ model User {
   @@unique([username])
   @@map("user")
 }
+
+model OutboxEvent {
+  id          String    @id @default(uuid())
+  eventType   String
+  aggregateId String
+  payload     Json
+  status      String    @default("pending")
+  retryCount  Int       @default(0)
+  nextRetryAt DateTime?
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime?
+  lockedAt    DateTime?
+
+  @@index([aggregateId, createdAt], map: "outbox_events_aggregate_idx")
+  @@index([eventType, createdAt], map: "outbox_events_event_type_created_idx")
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  eventId     String   @id
+  eventType   String
+  processedAt DateTime @default(now())
+
+  @@index([eventType, processedAt], map: "processed_events_event_type_processed_idx")
+  @@map("processed_events")
+}
