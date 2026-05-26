@@ -16,5 +16,4 @@ export interface UserRepository {
   findById(id: string): Promise<UserEntity | null>;
 
   create(input: CreateUserInput): Promise<UserEntity>;
-  createWithUserCreatedOutbox(input: CreateUserInput): Promise<UserEntity>;
 }

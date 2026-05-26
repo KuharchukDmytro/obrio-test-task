@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { USER_EVENTS_QUEUE } from '@obrio-test-task/events';
 import { OutboxEventEntity } from '@obrio-test-task/repositories';
-import { RabbitmqConfirmChannelProvider } from './rabbitmq/rabbitmq-confirm-channel.provider';
+import { RabbitmqConfirmChannelService } from './rabbitmq/rabbitmq-confirm-channel.service';
 
 @Injectable()
 export class RabbitmqConfirmPublisherService {
   constructor(
-    private readonly confirmChannelProvider: RabbitmqConfirmChannelProvider,
+    private readonly confirmChannelProvider: RabbitmqConfirmChannelService,
   ) {}
 
   async publish(event: OutboxEventEntity): Promise<void> {
