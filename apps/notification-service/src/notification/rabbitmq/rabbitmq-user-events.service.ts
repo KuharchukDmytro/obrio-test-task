@@ -21,8 +21,8 @@ export class RabbitmqUserEventsService extends RabbitmqConfirmChannelProvider {
 
   getMaxAttempts(): number {
     const maxAttempts = Number.parseInt(
-      (this.config.get<string>('RABBITMQ_USER_EVENTS_MAX_ATTEMPTS') ??
-        String(USER_EVENTS_MAX_ATTEMPTS_DEFAULT)) as string,
+      this.config.get<string>('RABBITMQ_USER_EVENTS_MAX_ATTEMPTS') ??
+        String(USER_EVENTS_MAX_ATTEMPTS_DEFAULT),
       10,
     );
 
@@ -76,8 +76,8 @@ export class RabbitmqUserEventsService extends RabbitmqConfirmChannelProvider {
 
   private getRetryDelayMs(): number {
     const retryDelayMs = Number.parseInt(
-      (this.config.get<string>('RABBITMQ_USER_EVENTS_RETRY_DELAY_MS') ??
-        String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT)) as string,
+      this.config.get<string>('RABBITMQ_USER_EVENTS_RETRY_DELAY_MS') ??
+        String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT),
       10,
     );
 

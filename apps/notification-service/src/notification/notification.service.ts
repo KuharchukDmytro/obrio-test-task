@@ -5,7 +5,7 @@ import { UserCreatedPayload } from '@obrio-test-task/events';
 import {
   NOTIFICATION_DUE_QUEUE,
   NotificationDueJobData,
-} from 'types/notification-due';
+} from '../types/notification-due';
 import { getNotificationDueJobId } from './utils/get-notification-due-job-id';
 import {
   NOTIFICATION_DUE_DELAY_TOKEN,

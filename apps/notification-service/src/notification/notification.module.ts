@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { ProcessedEventsRepositoryModule } from '@obrio-test-task/repositories';
 import { NotificationController } from './notification.controller';
 import { NotificationService } from './notification.service';
-import { NOTIFICATION_DUE_QUEUE } from 'types/notification-due';
+import { NOTIFICATION_DUE_QUEUE } from '../types/notification-due';
 import { NotificationDueModule } from '../notification-due/notification-due.module';
 import {
   NOTIFICATION_DUE_DELAY_TOKEN,

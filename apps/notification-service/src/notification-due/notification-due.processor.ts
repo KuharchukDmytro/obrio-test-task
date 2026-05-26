@@ -4,11 +4,11 @@ import { Job } from 'bullmq';
 import {
   NOTIFICATION_DUE_QUEUE,
   NotificationDueJobData,
-} from 'types/notification-due';
+} from '../types/notification-due';
 import {
   NOTIFICATION_CHANNELS,
   NotificationChannels,
-} from 'types/notification-channel';
+} from '../types/notification-channel';
 import { USER_REPOSITORY, UserRepository } from '@obrio-test-task/repositories';
 
 @Processor(NOTIFICATION_DUE_QUEUE)

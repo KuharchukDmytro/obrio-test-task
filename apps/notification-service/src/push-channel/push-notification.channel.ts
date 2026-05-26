@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { NotificationChannel } from 'types/notification-channel';
+import { NotificationChannel } from '../types/notification-channel';
 import { PUSH_NOTIFICATION_QUEUE } from './constants/job.constant';
 import { PushNotificationJobData } from './types/push-notification-job-data.type';
 import { getPushNotificationJobId } from './utils/get-push-notification-job-id';

@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import {
@@ -5,18 +7,17 @@ import {
   createUserEventsQueueOptions,
 } from '@obrio-test-task/events';
 import { AppModule } from './app.module';
+import { validateNotificationEnv } from './config/env.validation';
 
 async function bootstrap() {
-  if (!process.env.RABBITMQ_URL) {
-    throw new Error('RABBITMQ_URL is not defined');
-  }
+  const env = validateNotificationEnv(process.env);
 
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
     AppModule,
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
+        urls: [env.RABBITMQ_URL],
         queue: USER_EVENTS_QUEUE,
         queueOptions: createUserEventsQueueOptions(),
         noAck: false,

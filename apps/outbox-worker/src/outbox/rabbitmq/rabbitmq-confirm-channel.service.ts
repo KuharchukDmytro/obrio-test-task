@@ -46,7 +46,9 @@ export class RabbitmqConfirmChannelService extends BaseRabbitmqConfirmChannelPro
     const retryDelayMs = Number.parseInt(
       typeof configuredRetryDelayMs === 'string'
         ? configuredRetryDelayMs
-        : String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT),
+        : typeof configuredRetryDelayMs === 'number'
+          ? String(configuredRetryDelayMs)
+          : String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT),
       10,
     );
 
