@@ -5,7 +5,15 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { USER_EVENTS_QUEUE } from "@obrio-test-task/events";
+import {
+  USER_EVENTS_DEAD_QUEUE,
+  USER_EVENTS_QUEUE,
+  USER_EVENTS_RETRY_QUEUE,
+  USER_EVENTS_RETRY_DELAY_MS_DEFAULT,
+  createUserEventsDeadQueueOptions,
+  createUserEventsQueueOptions,
+  createUserEventsRetryQueueOptions,
+} from "@obrio-test-task/events";
 import * as amqp from "amqplib";
 
 @Injectable()
@@ -91,7 +99,20 @@ export class RabbitmqConfirmChannelProvider
         this.clearChannel(channel);
       });
 
-      await channel.assertQueue(USER_EVENTS_QUEUE, { durable: true });
+      const retryDelayMs = this.getRetryDelayMs();
+
+      await channel.assertQueue(
+        USER_EVENTS_QUEUE,
+        createUserEventsQueueOptions(),
+      );
+      await channel.assertQueue(
+        USER_EVENTS_RETRY_QUEUE,
+        createUserEventsRetryQueueOptions(retryDelayMs),
+      );
+      await channel.assertQueue(
+        USER_EVENTS_DEAD_QUEUE,
+        createUserEventsDeadQueueOptions(),
+      );
 
       this.connection = connection;
       this.channel = channel;
@@ -121,5 +142,17 @@ export class RabbitmqConfirmChannelProvider
     }
 
     this.channel = null;
+  }
+
+  private getRetryDelayMs(): number {
+    const retryDelayMs = Number.parseInt(
+      this.config.get<string>("RABBITMQ_USER_EVENTS_RETRY_DELAY_MS") ??
+        String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT),
+      10,
+    );
+
+    return Number.isFinite(retryDelayMs) && retryDelayMs > 0
+      ? retryDelayMs
+      : USER_EVENTS_RETRY_DELAY_MS_DEFAULT;
   }
 }

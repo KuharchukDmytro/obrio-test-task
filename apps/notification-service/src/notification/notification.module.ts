@@ -12,10 +12,12 @@ import {
 } from './providers/tokens';
 import { NOTIFICATION_DUE_JOB_NAME } from './constants/job.constant';
 import { NOTIFICATION_DUE_DELAY_MS } from 'src/notification/constants/delay.constant';
+import { RabbitmqUserEventsService } from './rabbitmq/rabbitmq-user-events.service';
 
 @Module({
   providers: [
     NotificationService,
+    RabbitmqUserEventsService,
     {
       provide: NOTIFICATION_DUE_DELAY_TOKEN,
       inject: [ConfigService],

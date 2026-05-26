@@ -8,7 +8,10 @@ import {
   PROCESSED_EVENTS_REPOSITORY,
   ProcessedEventsRepository,
 } from '@obrio-test-task/repositories';
+import * as amqp from 'amqplib';
 import { NotificationService } from './notification.service';
+import { RabbitmqUserEventsService } from './rabbitmq/rabbitmq-user-events.service';
+import { getUserEventsDeliveryAttempt } from './rabbitmq/user-events-retry-attempt';
 
 @Controller()
 export class NotificationController {
@@ -16,6 +19,7 @@ export class NotificationController {
 
   constructor(
     private readonly notificationService: NotificationService,
+    private readonly rabbitmqUserEventsService: RabbitmqUserEventsService,
     @Inject(PROCESSED_EVENTS_REPOSITORY)
     private readonly processedEventsRepository: ProcessedEventsRepository,
   ) {}
@@ -26,7 +30,7 @@ export class NotificationController {
     @Ctx() context: RmqContext,
   ): Promise<void> {
     const channel = context.getChannelRef();
-    const originalMsg = context.getMessage();
+    const originalMsg = context.getMessage() as amqp.ConsumeMessage;
 
     try {
       if (!payload.eventId) {
@@ -56,11 +60,38 @@ export class NotificationController {
       channel.ack(originalMsg);
     } catch (error) {
       this.logger.error(
-        `Failed to handle ${USER_CREATED_EVENT} for user ${payload.userId}`,
+        `Failed to handle ${USER_CREATED_EVENT} for user ${payload?.userId ?? 'unknown'}`,
         error,
       );
 
-      channel.nack(originalMsg, false, false);
+      const deliveryAttempt = getUserEventsDeliveryAttempt(originalMsg);
+      const maxAttempts = this.rabbitmqUserEventsService.getMaxAttempts();
+
+      if (deliveryAttempt < maxAttempts) {
+        this.logger.warn(
+          `Retrying ${USER_CREATED_EVENT}; attempt ${deliveryAttempt} of ${maxAttempts}`,
+        );
+        channel.nack(originalMsg, false, false);
+
+        return;
+      }
+
+      try {
+        await this.rabbitmqUserEventsService.publishToDeadQueue(originalMsg);
+
+        this.logger.error(
+          `Moved ${USER_CREATED_EVENT} to dead queue after ${deliveryAttempt} attempts`,
+        );
+
+        channel.ack(originalMsg);
+      } catch (deadLetterError) {
+        this.logger.error(
+          `Failed to publish ${USER_CREATED_EVENT} to dead queue`,
+          deadLetterError,
+        );
+
+        channel.nack(originalMsg, false, true);
+      }
     }
   }
 }

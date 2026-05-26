@@ -1,6 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { USER_EVENTS_QUEUE } from '@obrio-test-task/events';
+import {
+  USER_EVENTS_QUEUE,
+  createUserEventsQueueOptions,
+} from '@obrio-test-task/events';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -15,9 +18,7 @@ async function bootstrap() {
       options: {
         urls: [process.env.RABBITMQ_URL],
         queue: USER_EVENTS_QUEUE,
-        queueOptions: {
-          durable: true,
-        },
+        queueOptions: createUserEventsQueueOptions(),
         noAck: false,
         prefetchCount: 1,
       },
