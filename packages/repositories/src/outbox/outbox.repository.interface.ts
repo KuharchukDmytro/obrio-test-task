@@ -1,10 +1,10 @@
-export const OUTBOX_REPOSITORY = Symbol("OUTBOX_REPOSITORY");
+export const OUTBOX_REPOSITORY = Symbol('OUTBOX_REPOSITORY');
 
 export const OUTBOX_STATUS = {
-  PENDING: "pending",
-  PROCESSING: "processing",
-  PUBLISHED: "published",
-  FAILED: "failed",
+  PENDING: 'pending',
+  PROCESSING: 'processing',
+  PUBLISHED: 'published',
+  FAILED: 'failed',
 } as const;
 
 export type OutboxStatus = (typeof OUTBOX_STATUS)[keyof typeof OUTBOX_STATUS];

@@ -4,16 +4,16 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
-} from "@nestjs/common";
+} from '@nestjs/common';
 import {
   OUTBOX_REPOSITORY,
   OutboxEventEntity,
   OutboxRepository,
-} from "@obrio-test-task/repositories";
-import { OutboxWorkerConfig } from "./config/outbox-worker.config";
-import { PostgresListenerService } from "./postgres-listener.service";
-import { OUTBOX_WORKER_CONFIG_TOKEN } from "./providers/tokens";
-import { RabbitmqConfirmPublisherService } from "./rabbitmq-confirm-publisher.service";
+} from '@obrio-test-task/repositories';
+import { OutboxWorkerConfig } from './config/outbox-worker.config';
+import { PostgresListenerService } from './postgres-listener.service';
+import { OUTBOX_WORKER_CONFIG_TOKEN } from './providers/tokens';
+import { RabbitmqConfirmPublisherService } from './rabbitmq-confirm-publisher.service';
 
 @Injectable()
 export class OutboxWorkerService implements OnModuleInit, OnModuleDestroy {
@@ -55,7 +55,7 @@ export class OutboxWorkerService implements OnModuleInit, OnModuleDestroy {
 
   private wake(): void {
     void this.processAvailableEvents().catch((error: unknown) => {
-      this.logger.error("Outbox processing cycle failed", error);
+      this.logger.error('Outbox processing cycle failed', error);
     });
   }
 

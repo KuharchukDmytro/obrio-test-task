@@ -3,8 +3,8 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   USER_EVENTS_DEAD_QUEUE,
   USER_EVENTS_QUEUE,
@@ -13,8 +13,8 @@ import {
   createUserEventsDeadQueueOptions,
   createUserEventsQueueOptions,
   createUserEventsRetryQueueOptions,
-} from "@obrio-test-task/events";
-import * as amqp from "amqplib";
+} from '@obrio-test-task/events';
+import * as amqp from 'amqplib';
 
 @Injectable()
 export class RabbitmqConfirmChannelProvider
@@ -37,7 +37,7 @@ export class RabbitmqConfirmChannelProvider
     }
 
     if (!this.channel) {
-      throw new Error("RabbitMQ confirm channel is not available");
+      throw new Error('RabbitMQ confirm channel is not available');
     }
 
     return this.channel;
@@ -72,30 +72,30 @@ export class RabbitmqConfirmChannelProvider
   }
 
   private async createConnection(): Promise<void> {
-    const url = this.config.get<string>("RABBITMQ_URL");
+    const url = this.config.get<string>('RABBITMQ_URL');
 
     if (!url) {
-      throw new Error("RABBITMQ_URL is not defined");
+      throw new Error('RABBITMQ_URL is not defined');
     }
 
     const connection = await amqp.connect(url);
-    connection.on("error", (error) => {
-      this.logger.error("RabbitMQ connection failed", error);
+    connection.on('error', (error) => {
+      this.logger.error('RabbitMQ connection failed', error);
       this.clearConnection(connection);
     });
-    connection.on("close", () => {
-      this.logger.warn("RabbitMQ connection closed");
+    connection.on('close', () => {
+      this.logger.warn('RabbitMQ connection closed');
       this.clearConnection(connection);
     });
 
     try {
       const channel = await connection.createConfirmChannel();
-      channel.on("error", (error) => {
-        this.logger.error("RabbitMQ confirm channel failed", error);
+      channel.on('error', (error) => {
+        this.logger.error('RabbitMQ confirm channel failed', error);
         this.clearChannel(channel);
       });
-      channel.on("close", () => {
-        this.logger.warn("RabbitMQ confirm channel closed");
+      channel.on('close', () => {
+        this.logger.warn('RabbitMQ confirm channel closed');
         this.clearChannel(channel);
       });
 
@@ -146,7 +146,7 @@ export class RabbitmqConfirmChannelProvider
 
   private getRetryDelayMs(): number {
     const retryDelayMs = Number.parseInt(
-      this.config.get<string>("RABBITMQ_USER_EVENTS_RETRY_DELAY_MS") ??
+      this.config.get<string>('RABBITMQ_USER_EVENTS_RETRY_DELAY_MS') ??
         String(USER_EVENTS_RETRY_DELAY_MS_DEFAULT),
       10,
     );

@@ -3,11 +3,11 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { Client } from "pg";
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Client } from 'pg';
 
-const OUTBOX_CHANNEL = "outbox_events";
+const OUTBOX_CHANNEL = 'outbox_events';
 
 @Injectable()
 export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
@@ -18,15 +18,15 @@ export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly config: ConfigService) {}
 
   async onModuleInit(): Promise<void> {
-    const connectionString = this.config.get<string>("DATABASE_URL");
+    const connectionString = this.config.get<string>('DATABASE_URL');
 
     if (!connectionString) {
-      throw new Error("DATABASE_URL is not defined");
+      throw new Error('DATABASE_URL is not defined');
     }
 
     this.client = new Client({ connectionString });
 
-    this.client.on("notification", (message) => {
+    this.client.on('notification', (message) => {
       if (message.channel !== OUTBOX_CHANNEL) {
         return;
       }
@@ -36,8 +36,8 @@ export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    this.client.on("error", (error) => {
-      this.logger.error("Postgres LISTEN connection failed", error);
+    this.client.on('error', (error) => {
+      this.logger.error('Postgres LISTEN connection failed', error);
     });
 
     await this.client.connect();

@@ -1,11 +1,11 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { createPrismaClient } from "@obrio-test-task/db";
-import { PRISMA_CLIENT } from "../prisma/prisma.module.js";
+import { Inject, Injectable } from '@nestjs/common';
+import { createPrismaClient } from '@obrio-test-task/db';
+import { PRISMA_CLIENT } from '../prisma/prisma.module.js';
 import {
   OUTBOX_STATUS,
   OutboxEventEntity,
   OutboxRepository,
-} from "./outbox.repository.interface.js";
+} from './outbox.repository.interface.js';
 
 type PrismaClient = ReturnType<typeof createPrismaClient>;
 

@@ -1,15 +1,15 @@
-import type { PoolConfig } from "pg";
+import type { PoolConfig } from 'pg';
 import {
   CONNECTION_POOL_CONN_LIMIT,
   CONNECTION_POOL_CONN_TIMEOUT,
   CONNECTION_POOL_IDLE_TIMEOUT,
-} from "../constants/index.js";
+} from '../constants/index.js';
 
 export function createConnectionPoolConfig(): PoolConfig {
   const connectionString = process.env.DATABASE_URL;
 
   if (!connectionString) {
-    throw new Error("DATABASE_URL must be set before creating a Prisma client");
+    throw new Error('DATABASE_URL must be set before creating a Prisma client');
   }
 
   return {

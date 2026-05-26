@@ -1,14 +1,16 @@
 import { Global, Module } from '@nestjs/common';
-import { createPrismaClient } from '@obrio-test-task/db';
+import { PrismaClientProvider } from './prisma-client.provider.js';
 
 export const PRISMA_CLIENT = Symbol('PRISMA_CLIENT');
 
 @Global()
 @Module({
   providers: [
+    PrismaClientProvider,
     {
       provide: PRISMA_CLIENT,
-      useFactory: createPrismaClient,
+      useFactory: (provider: PrismaClientProvider) => provider.client,
+      inject: [PrismaClientProvider],
     },
   ],
   exports: [PRISMA_CLIENT],

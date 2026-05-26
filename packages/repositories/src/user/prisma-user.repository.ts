@@ -1,13 +1,13 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { createPrismaClient } from "@obrio-test-task/db";
-import { USER_CREATED_EVENT } from "@obrio-test-task/events";
-import { randomUUID } from "node:crypto";
-import { PRISMA_CLIENT } from "../prisma/prisma.module.js";
+import { Inject, Injectable } from '@nestjs/common';
+import { createPrismaClient } from '@obrio-test-task/db';
+import { USER_CREATED_EVENT } from '@obrio-test-task/events';
+import { randomUUID } from 'node:crypto';
+import { PRISMA_CLIENT } from '../prisma/prisma.module.js';
 import {
   CreateUserInput,
   UserEntity,
   UserRepository,
-} from "./user.repository.interface.js";
+} from './user.repository.interface.js';
 
 type PrismaClient = ReturnType<typeof createPrismaClient>;
 
@@ -82,9 +82,9 @@ export class PrismaUserRepository implements UserRepository {
 
 function isUniqueConstraintError(error: unknown): boolean {
   return (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    "code" in error &&
-    error.code === "P2002"
+    'code' in error &&
+    error.code === 'P2002'
   );
 }

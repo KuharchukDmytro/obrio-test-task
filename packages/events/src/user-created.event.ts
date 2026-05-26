@@ -1,4 +1,4 @@
-export const USER_CREATED_EVENT = "user.created";
+export const USER_CREATED_EVENT = 'user.created';
 
 export interface UserCreatedPayload {
   eventId: string;
