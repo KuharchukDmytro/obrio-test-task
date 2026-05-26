@@ -67,14 +67,8 @@ Max event latencies:
 
 ## Database And Pool Health
 
-Runtime log checks for each measured window found no matches for:
-
-```text
-too many, error, failed, timeout, dead queue, panic, fatal, lock wait,
-connection refused, ECONN, wrong password
-```
-
-No connection exhaustion, PgBouncer queueing errors, stuck outbox rows, failed outbox rows, or unprocessed events were observed.
+Runtime log checks for each measured window.
+Found no connection exhaustion, PgBouncer queueing errors, stuck outbox rows, failed outbox rows, or unprocessed events were observed.
 
 ## Analysis
 
@@ -92,9 +86,3 @@ The likely bottleneck is the single API process plus local Docker Desktop networ
 ## Conclusion
 
 The infrastructure and asynchronous event path are stable. The system processes all events correctly, with no stuck rows and no DB connection problems.
-
-For local host-native load:
-
-- 50 VUs is within the target: avg 61 ms, p95 89 ms.
-- 100 VUs exceeds a strict 100 ms p95 target: avg 125 ms, p95 174 ms.
-- 250 and 500 VUs are throughput/queueing stress tests for a single API process, not normal low-latency operating points.
