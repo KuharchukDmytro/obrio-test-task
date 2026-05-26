@@ -21,7 +21,7 @@ async function bootstrap() {
         queue: USER_EVENTS_QUEUE,
         queueOptions: createUserEventsQueueOptions(),
         noAck: false,
-        prefetchCount: 1,
+        prefetchCount: env.RABBITMQ_USER_EVENTS_PREFETCH_COUNT,
       },
     },
   );

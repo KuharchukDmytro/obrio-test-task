@@ -3,6 +3,8 @@ import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import tseslint from 'typescript-eslint';
 
+const tsconfigRootDir = new URL('.', import.meta.url).pathname;
+
 export default tseslint.config(
   {
     ignores: [
@@ -32,8 +34,10 @@ export default tseslint.config(
       },
       sourceType: 'commonjs',
       parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+        projectService: {
+          allowDefaultProject: ['packages/db/prisma.config.ts'],
+        },
+        tsconfigRootDir,
       },
     },
   },

@@ -1,0 +1,205 @@
+x-app-env: &app-env
+  NODE_ENV: production
+  # Default pool used by workers; api overrides this to pgbouncer-api
+  DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@pgbouncer-workers:5432/obrio-task-db
+  DIRECT_DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@postgres:5432/obrio-task-db
+  DB_POOL_MAX: 10
+  DB_POOL_IDLE_TIMEOUT_MS: 30000
+  DB_POOL_CONNECTION_TIMEOUT_MS: 5000
+  REDIS_URL: redis://redis:6379
+  RABBITMQ_URL: amqp://obrio-task-user:obrio-task-password@rabbitmq:5672
+  RABBITMQ_USER_EVENTS_PREFETCH_COUNT: 50
+  PUSH_NOTIFICATION_ENDPOINT: https://webhook.site/6fce2eb0-adca-4f20-92c5-7cf1b734f224
+  OUTBOX_BATCH_SIZE: 200
+  OUTBOX_POLL_INTERVAL_MS: 5000
+  OUTBOX_MAX_RETRIES: 10
+  OUTBOX_LOCK_TIMEOUT_MS: 300000
+  OUTBOX_BASE_RETRY_DELAY_MS: 500
+  OUTBOX_MAX_RETRY_DELAY_MS: 60000
+  RABBITMQ_USER_EVENTS_MAX_ATTEMPTS: 5
+  RABBITMQ_USER_EVENTS_RETRY_DELAY_MS: 5000
+  NOTIFICATION_DUE_DELAY_MS: 86400000
+
+x-app-image: &app-image
+  image: obrio-test-task-app
+  pull_policy: never
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: obrio-task-user
+      POSTGRES_PASSWORD: obrio-task-password
+      POSTGRES_DB: obrio-task-db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U obrio-task-user -d obrio-task-db']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: obrio-task-user
+      RABBITMQ_DEFAULT_PASS: obrio-task-password
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # API gets its own bounded pool — prevents write bursts from starving workers
+  pgbouncer-api:
+    image: edoburu/pgbouncer:v1.25.1-p0
+    environment:
+      DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@postgres:5432/obrio-task-db
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 1000
+      DEFAULT_POOL_SIZE: 22
+      RESERVE_POOL_SIZE: 5
+    ports:
+      - '6432:5432'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -p 5432 -U obrio-task-user -d obrio-task-db',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Workers share a separate smaller pool; guaranteed slots regardless of API load
+  pgbouncer-workers:
+    image: edoburu/pgbouncer:v1.25.1-p0
+    environment:
+      DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@postgres:5432/obrio-task-db
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 15
+      RESERVE_POOL_SIZE: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -p 5432 -U obrio-task-user -d obrio-task-db',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    image: obrio-test-task-app
+    build:
+      context: .
+    command: ['pnpm', 'db:migrate:deploy']
+    environment:
+      DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@postgres:5432/obrio-task-db
+      DIRECT_DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@postgres:5432/obrio-task-db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    <<: *app-image
+    command: ['pnpm', '--filter', '@obrio-test-task/api', 'start:prod']
+    environment:
+      <<: *app-env
+      PORT: 8080
+      # Route API writes through the dedicated API pool
+      DATABASE_URL: postgresql://obrio-task-user:obrio-task-password@pgbouncer-api:5432/obrio-task-db
+      DB_POOL_MAX: 7
+    ports:
+      - '8080:8080'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      pgbouncer-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notification-service:
+    <<: *app-image
+    scale: 3
+    command:
+      [
+        'pnpm',
+        '--filter',
+        '@obrio-test-task/notification-service',
+        'start:prod',
+      ]
+    environment:
+      <<: *app-env
+      DB_POOL_MAX: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      pgbouncer-workers:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  outbox-worker:
+    <<: *app-image
+    scale: 3
+    command:
+      ['pnpm', '--filter', '@obrio-test-task/outbox-worker', 'start:prod']
+    environment:
+      <<: *app-env
+      DB_POOL_MAX: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      pgbouncer-workers:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:

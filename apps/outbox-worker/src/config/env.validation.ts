@@ -8,6 +8,7 @@ const optionalPositiveInt = (fallback: number) =>
 
 const outboxWorkerEnvSchema = z.object({
   DATABASE_URL: z.url(),
+  DIRECT_DATABASE_URL: z.url(),
   RABBITMQ_URL: z.url(),
   OUTBOX_BATCH_SIZE: optionalPositiveInt(200),
   OUTBOX_POLL_INTERVAL_MS: optionalPositiveInt(5000),

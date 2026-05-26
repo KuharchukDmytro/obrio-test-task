@@ -18,10 +18,10 @@ export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly config: ConfigService) {}
 
   async onModuleInit(): Promise<void> {
-    const connectionString = this.config.get<string>('DATABASE_URL');
+    const connectionString = this.config.get<string>('DIRECT_DATABASE_URL');
 
     if (!connectionString) {
-      throw new Error('DATABASE_URL is not defined');
+      throw new Error('DIRECT_DATABASE_URL is not defined');
     }
 
     this.client = new Client({ connectionString });

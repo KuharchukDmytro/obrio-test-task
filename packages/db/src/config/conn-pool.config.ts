@@ -1,21 +1,13 @@
 import type { PoolConfig } from 'pg';
-import {
-  CONNECTION_POOL_CONN_LIMIT,
-  CONNECTION_POOL_CONN_TIMEOUT,
-  CONNECTION_POOL_IDLE_TIMEOUT,
-} from '../constants/index.js';
+import { validateDbEnv } from './env.validation.js';
 
 export function createConnectionPoolConfig(): PoolConfig {
-  const connectionString = process.env.DATABASE_URL;
-
-  if (!connectionString) {
-    throw new Error('DATABASE_URL must be set before creating a Prisma client');
-  }
+  const env = validateDbEnv(process.env);
 
   return {
-    connectionString,
-    idleTimeoutMillis: CONNECTION_POOL_IDLE_TIMEOUT,
-    connectionTimeoutMillis: CONNECTION_POOL_CONN_TIMEOUT,
-    max: CONNECTION_POOL_CONN_LIMIT,
+    connectionString: env.DATABASE_URL,
+    idleTimeoutMillis: env.DB_POOL_IDLE_TIMEOUT_MS,
+    connectionTimeoutMillis: env.DB_POOL_CONNECTION_TIMEOUT_MS,
+    max: env.DB_POOL_MAX,
   };
 }

@@ -19,6 +19,7 @@ const notificationEnvSchema = z.object({
     z.url().default('redis://localhost:6379'),
   ),
   RABBITMQ_URL: z.url(),
+  RABBITMQ_USER_EVENTS_PREFETCH_COUNT: optionalPositiveInt(50),
   PUSH_NOTIFICATION_ENDPOINT: z.url(),
   NOTIFICATION_DUE_DELAY_MS: optionalNonNegativeInt(86_400_000),
   RABBITMQ_USER_EVENTS_MAX_ATTEMPTS: optionalPositiveInt(5),
